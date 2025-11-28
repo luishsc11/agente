@@ -1,8 +1,10 @@
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from llm_config import llm
+from token_usage import registrar_uso_estimado 
 
 
+# Prompt para analise de sentimento
 sentiment_prompt = ChatPromptTemplate.from_messages(
     [
         (
@@ -26,14 +28,22 @@ sentiment_chain = sentiment_prompt | llm | StrOutputParser()
 
 def classificar_sentimento(texto_noticia: str) -> str:
     """
-    Usa o LLM via LangChain para classificar o texto como positivo ou negativo.
+    Usa o LLM via LangChain para classificar o texto como positivo ou negativo
+    e registra uma estimativa da quantidade de tokens consumidos.
     """
-    resposta = sentiment_chain.invoke({"texto_noticia": texto_noticia}).strip().lower()
+    # Entrada logica
+    texto_entrada = texto_noticia
+
+    resposta = sentiment_chain.invoke({"texto_noticia": texto_noticia})
+    texto_saida = resposta
+
+    registrar_uso_estimado(texto_entrada, texto_saida)
+
+    resposta = resposta.strip().lower()
 
     if "negativ" in resposta:
         return "negativo"
     if "positiv" in resposta:
         return "positivo"
-
-    # algo nada haver = negativo
+    # Se tiver nada haver = negativo
     return "negativo"
